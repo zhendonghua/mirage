@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from typing import Sequence
 
 
 class TokenizerManager:
@@ -36,3 +37,11 @@ class TokenizerManager:
         """Decode a single token ID to text."""
         with self._lock:
             return self._tokenizer.decode([token_id], skip_special_tokens=True)
+
+    def decode_each(self, token_ids: Sequence[int]) -> list[str]:
+        """Decode several token IDs while acquiring the tokenizer lock once."""
+        with self._lock:
+            return [
+                self._tokenizer.decode([token_id], skip_special_tokens=True)
+                for token_id in token_ids
+            ]
